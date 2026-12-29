@@ -282,13 +282,25 @@ def geometry(page, visual, header=None):
     assert dialog.evaluate("e=>e.open&&e.matches(':modal')"), 'Calendar must use a native modal dialog'
     data = dialog.evaluate('''e=>{
       const r=n=>n.getBoundingClientRect().toJSON(),launcher=document.getElementById('headerCalendarBtn');
-      return {box:r(e),viewport:[innerWidth,innerHeight],anchor:r(launcher),
+      // innerWidth is integral. A 1439px window at 200% has 719.5 CSS px.
+      // Measure the viewport unit independently of the dialog and its styles.
+      const probe=document.createElement('div');
+      probe.style.cssText='all:initial;position:fixed;inset:0 auto auto 0;visibility:hidden;pointer-events:none;width:100vw;height:0';
+      let cssViewportWidth;
+      try {
+        document.documentElement.appendChild(probe);
+        cssViewportWidth=probe.getBoundingClientRect().width;
+      } finally {
+        probe.remove();
+      }
+      return {box:r(e),viewport:[innerWidth,innerHeight],cssViewportWidth,anchor:r(launcher),
         overflows:[e,...e.querySelectorAll('.calendar-panel,.calendar-body,.calendar-month,.calendar-grid,.calendar-agenda,.calendar-controls:not([hidden]),.calendar-info:not([hidden]),.calendar-form-host:not([hidden])')].map(n=>({
           name:n.id||n.className,client:n.clientWidth,scroll:n.scrollWidth,overflow:getComputedStyle(n).overflowY,clientHeight:n.clientHeight,scrollHeight:n.scrollHeight})),
         cells:[...e.querySelectorAll('.calendar-grid [data-calendar-date]')].map(n=>({date:n.dataset.calendarDate,...r(n)}))};
     }''')
     box, viewport = data['box'], data['viewport']
-    width = viewport[0]
+    width = data['cssViewportWidth']
+    assert abs(width - viewport[0]) < 1, ('Inconsistent CSS viewport', width, viewport)
     expected_width = width if width <= 360 else width - 24 if width <= 700 else min(912, width - 32)
     assert abs(box['width'] - expected_width) <= EPSILON, ('Calendar width', expected_width, box)
     assert box['left'] >= -EPSILON and box['top'] >= -EPSILON and box['right'] <= viewport[0] + EPSILON and box['bottom'] <= viewport[1] + EPSILON, ('Calendar outside viewport', data)
@@ -516,6 +528,7 @@ def matrix(browser, url, report, visual):
         ('overflow', (
             "document.querySelector('#calendarDialog .calendar-grid').style.minWidth='200vw'",
             "document.querySelector('#calendarDialog [data-calendar-economic-id]').tabIndex=-1",
+            "document.querySelector('#calendarDialog').style.width='911.5px'",
             "document.querySelector('#calendarDialog').style.width='760px'")),
 
         ('personal-only-economic-dot', "()=>{const n=document.createElement('span');n.className='calendar-economic-dot';document.querySelector('#calendarDialog [data-calendar-date=\"2026-10-24\"] .calendar-day-markers').append(n)}"),
