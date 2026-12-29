@@ -43,7 +43,7 @@ CASES = [
     ("finpes", "comparativo", None, "personal-finance", None),
     ("finpes", "cenarios", None, "personal-finance", None),
     ("tools", "calendar", "tools-calendar", "tools", "tools-calendar"),
-    ("tools", "nocuda", "tools-nocuda", "tools", "tools-nocuda"),
+    ("tools", "nocuda", "tools-leverage", "tools", "tools-leverage"),
     ("tools", "leverage", "tools-leverage", "tools", "tools-leverage"),
     ("tools", "minigames", None, "tools", None),
     ("tools", "galton", None, "tools", None),
@@ -119,6 +119,10 @@ def plan_for(case):
     surface, view, canonical, primary, child = case
     if surface=="tools" and view in {"minigames","galton","time-twins"}:
         return dict(accepted=True,requested={"minigames":"tools-minigames","galton":"galton-board","time-twins":"time-twins"}[view],source="compatibility",canonical=None,primary="tools",child=None,screen=None,localView=None,action="settings",leaf=view)
+    if (surface, view) == ("tools", "nocuda"):
+        return dict(accepted=True, requested="tools-nocuda", source="compatibility",
+                    canonical=canonical, primary=primary, child=child, screen="tools",
+                    localView=dict(surface="tools", view="leverage"), action=None, leaf=None)
     if surface=="exec" and view=="accounting":
         return dict(accepted=True,requested="management-accounting",source="canonical",canonical=canonical,primary=primary,child=child,screen="management",localView=None)
     if surface=="research" and view in {"stocks-br","stocks-global","reits","others"}:
@@ -157,6 +161,17 @@ def check_success(result, case):
         assert result['reads']==(0 if is_accounting else 2) and result['denied']==[]
         assert result['lastAfter']==dict(accepted=True,reason=None)
         return
+    if case[:2] == ("tools", "nocuda"):
+        assert [event["kind"] for event in events] == [
+            "apply", "resolve", "resolve", "resolve", "select", "pill", "scroll", "reminder", "sub"], events
+        assert events[0] == dict(kind="apply", plan=plan, target="tools-nocuda",
+                                 last=dict(accepted=False, reason="not-applied")), events[0]
+        assert all(item["surface"] == "tools" for item in events[1:4])
+        assert events[4]["view"] == "leverage" and events[4]["surface"] == "tools"
+        assert result["after"] == dict(current=current, screens=["tools"], primary=["tools"], aria=["tools"])
+        assert result["reads"] == 3 and result["denied"] == []
+        assert result["lastAfter"] == dict(accepted=True, reason=None)
+        return
     if case[:2] == ("exec", "overview"):
         assert [e["kind"] for e in events] == ["resolve","apply","pill","scroll","reminder","sub","context","active"], events
         assert events[1] == dict(kind="apply",plan=plan,target="exec",last=dict(accepted=False,reason="not-applied"))
@@ -174,13 +189,16 @@ def check_success(result, case):
     kinds = [
         "resolve", "apply", "resolve", "resolve", "select", "pill",
         "scroll", "reminder", "sub"] + (["tool"] if case[:2] == ("exec","motor") else []) + ["active"]
-    if leaves_planning:
-        kinds.insert(3, "resolve")  # Access to Planning UI for deactivate().
-        assert events[3] == dict(kind="resolve", surface="planning"), events[3]
+    # navApply probes the draft guard after checking the destination.
+    # Leaving Planning also resolves its UI to deactivate the surface.
+    in_planning = result["before"]["current"]["primary"] == "planning"
+    shift = int(in_planning) + int(leaves_planning)
+    if shift:
+        kinds[3:3] = ["resolve"] * shift
+        assert events[3:3+shift] == [dict(kind="resolve", surface="planning")] * shift, events
     assert [e["kind"] for e in events] == kinds, events
     assert events[1] == dict(kind="apply", plan=plan, target=applied_surface,
                              last=dict(accepted=False, reason="not-applied")), events[1]
-    shift = int(leaves_planning)
     assert result["reads"] == 3 + shift
     assert events[4 + shift] == dict(kind="select", surface=applied_surface, view=plan["localView"]["view"],
                              current=result["before"]["current"], screens=[plan["screen"]],
@@ -252,6 +270,20 @@ def main():
                     check_success(result, case)
             run(f"{case[0]}:{case[1]} + repeat", valid)
         page.close()
+
+        def planning_draft_refusal():
+            p = new_page()
+            try:
+                assert p.evaluate("JPWNavigation.navigateLocal('planning','monthly')")
+                p.evaluate("JPWPlanning.ui.guardNavigation = () => false")
+                for surface, view in [("planning","start"), ("exec","accounts")]:
+                    result = p.evaluate("([s,v]) => __exercise(s,v)", [surface, view])
+                    assert result["accepted"] is False and result["before"] == result["after"], result
+                    assert result["lastAfter"] == dict(accepted=False, reason="unsaved-planning-draft")
+                    assert not result["denied"] and all(ev["kind"] in {"apply","resolve"} for ev in result["events"])
+            finally:
+                p.close()
+        run("Planning guard preserves draft on internal and external refusal", planning_draft_refusal)
 
         def relocated_lab_alias():
             p=new_page()

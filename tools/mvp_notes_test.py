@@ -180,7 +180,7 @@ try:
         open_inspector(page)
         assert page.locator('.mvpn-meta-facts dd').nth(3).inner_text() == 'Dashboard'  # Tela de origem
         page.locator('#mvpNoteStatus').select_option('in_progress')
-        click_id(page, 'mvpNotesSaveBtn')
+        click_id(page, 'mvpNotesConfirmMetadataBtn')
         bug_after = next(it for it in notes_state(page) if it['id'] == bug_before['id'])
         assert bug_after['status'] == 'in_progress'
         assert bug_after['createdAt'] == bug_before['createdAt']
@@ -502,7 +502,7 @@ try:
         page.locator(f'[data-mvp-note-id="{moved["id"]}"]').click()
         open_inspector(page)
         page.locator('#mvpNoteFolder').select_option(iface_id)
-        click_id(page, 'mvpNotesSaveBtn')
+        click_id(page, 'mvpNotesConfirmMetadataBtn')
         after = page.evaluate(f"S.mvpNotes.items.find(it => it.id === '{moved['id']}')")
         assert after['folderId'] == iface_id and after['createdAt'] == moved['createdAt'] \
             and after['screenId'] == moved['screenId'] and after['updatedAt'] != moved['updatedAt']
@@ -747,7 +747,7 @@ try:
         page.locator('.mvpn-card').first.click()
         open_inspector(page)
         page.locator('#mvpNoteStatus').select_option('open')
-        click_id(page, 'mvpNotesSaveBtn')
+        click_id(page, 'mvpNotesConfirmMetadataBtn')
         reopened = page.evaluate("S.mvpNotes.items.find(i => i.title === 'Vai concluir')")
         assert reopened['status'] == 'open' and reopened['completedAt'] is None, 'reabrir zera completedAt'
         assert reopened['folderId'] == done_item['folderId'], 'reabrir preserva a pasta original'

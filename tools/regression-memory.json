@@ -5090,7 +5090,7 @@
     },
     {
       "id": "hedge-prop-model-and-interface-20261027",
-      "state": "new_contract_regression",
+      "state": "baseline_limitation",
       "summary": "Pure conditional endpoint model, explicit refund, per-path cost impact and RAM-only Tools presentation",
       "source": {
         "path": "docs/architecture/HEDGE-PROP-FIRM.md",
@@ -5102,7 +5102,7 @@
       "protection": {
         "path": "tools/hedge_prop_engine_test.js",
         "case": "15 cases and four independent mutants plus browser/distribution checks",
-        "command": "quality_gate.py --tier full",
+        "command": "python3 tools/quality_gate.py --tier full",
         "full_gate": {
           "included": true,
           "check_id": "hedge-prop-engine;hedge-prop-browser;hedge-prop-distribution"
@@ -5114,11 +5114,16 @@
           "result": "NOT_RUN",
           "note": "Final integration pending, earlier focused receipts historical"
         }
-      ]
+      ],
+      "historical_state": "new_contract_regression",
+      "last_verified": {
+        "build": "09cfa4f7b8a8dbed",
+        "scope": "Referência do candidato documentado em docs/validation/hedge-prop-20261027/README.md. O registro original mantém a integração como NOT_RUN."
+      }
     },
     {
       "id": "economic_calendar_nine_currencies_and_policy_events",
-      "state": "fixed_regression_focal_verified",
+      "state": "fixed_regression",
       "summary": "CAD não oferecido e decisões Fed/BoC ausentes do pacote mensal.",
       "source": {
         "path": "docs/architecture/CALENDAR-AGENDA.md",
@@ -5132,7 +5137,8 @@
         "full_gate": {
           "included": true,
           "check_id": "monthly-economic-feed"
-        }
+        },
+        "command": "python3 tools/monthly_economic_feed_test.py"
       },
       "evidence": [
         {
@@ -5143,12 +5149,16 @@
       ],
       "last_verified": {
         "date": "2026-10-28",
-        "scope": "Focais sintéticos e fontes públicas; aceite humano e ativação externa pendentes."
-      }
+        "scope": "Focais sintéticos e fontes públicas; aceite humano e ativação externa pendentes.",
+        "build": "5b4ef1141c9583bf",
+        "build_source": "docs/validation/economic-calendar-ff-20261028/README.md"
+      },
+      "historical_state": "fixed_regression_focal_verified",
+      "cause": "O conjunto inicial não incluía CAD e os eventos oficiais não estavam combinados com o calendário mensal."
     },
     {
       "id": "economic_calendar_shared_snapshot_and_interval",
-      "state": "fixed_regression_focal_verified",
+      "state": "fixed_regression",
       "summary": "Consumidor mensal isolado do FF e cobertura semanal aplicada fora do intervalo.",
       "source": {
         "path": "docs/architecture/CALENDAR-AGENDA.md",
@@ -5162,7 +5172,8 @@
         "full_gate": {
           "included": true,
           "check_id": "monthly-economic-feed"
-        }
+        },
+        "command": "node tools/economic_calendar_feed_runtime_test.js"
       },
       "evidence": [
         {
@@ -5173,12 +5184,16 @@
       ],
       "last_verified": {
         "date": "2026-10-28",
-        "scope": "Focais sintéticos e fontes públicas; aceite humano e ativação externa pendentes."
-      }
+        "scope": "Focais sintéticos e fontes públicas; aceite humano e ativação externa pendentes.",
+        "build": "5b4ef1141c9583bf",
+        "build_source": "docs/validation/economic-calendar-ff-20261028/README.md"
+      },
+      "historical_state": "fixed_regression_focal_verified",
+      "cause": "O consumidor mensal usava uma fonte separada e o intervalo semanal não limitava a cobertura aplicada."
     },
     {
       "id": "economic_calendar_refresh_focus_and_draft",
-      "state": "fixed_regression_focal_verified",
+      "state": "fixed_regression",
       "summary": "Reconstrução do conteúdo perdia foco na fonte e no botão Atualizar.",
       "source": {
         "path": "docs/architecture/CALENDAR-AGENDA.md",
@@ -5192,7 +5207,8 @@
         "full_gate": {
           "included": true,
           "check_id": "calendar-agenda"
-        }
+        },
+        "command": "python3 tools/calendar_agenda_test.py"
       },
       "evidence": [
         {
@@ -5203,12 +5219,16 @@
       ],
       "last_verified": {
         "date": "2026-10-28",
-        "scope": "Focais sintéticos e fontes públicas; aceite humano e ativação externa pendentes."
-      }
+        "scope": "Focais sintéticos e fontes públicas; aceite humano e ativação externa pendentes.",
+        "build": "5b4ef1141c9583bf",
+        "build_source": "docs/validation/economic-calendar-ff-20261028/README.md"
+      },
+      "historical_state": "fixed_regression_focal_verified",
+      "cause": "A troca dos elementos durante a atualização removia o controle focado."
     },
     {
       "id": "economic_calendar_session_resume",
-      "state": "fixed_regression_focal_verified",
+      "state": "fixed_regression",
       "summary": "Adaptador descartado na finalização não possuía retomada explícita.",
       "source": {
         "path": "docs/architecture/CALENDAR-AGENDA.md",
@@ -5222,7 +5242,8 @@
         "full_gate": {
           "included": true,
           "check_id": "monthly-economic-feed"
-        }
+        },
+        "command": "node tools/economic_calendar_feed_runtime_test.js"
       },
       "evidence": [
         {
@@ -5233,12 +5254,16 @@
       ],
       "last_verified": {
         "date": "2026-10-28",
-        "scope": "Focais sintéticos e fontes públicas; aceite humano e ativação externa pendentes."
-      }
+        "scope": "Focais sintéticos e fontes públicas; aceite humano e ativação externa pendentes.",
+        "build": "5b4ef1141c9583bf",
+        "build_source": "docs/validation/economic-calendar-ff-20261028/README.md"
+      },
+      "historical_state": "fixed_regression_focal_verified",
+      "cause": "O encerramento descartava o adaptador sem um caminho de retomada explícita."
     },
     {
       "id": "economic_calendar_composed_metadata_scope",
-      "state": "fixed_regression_focal_verified",
+      "state": "fixed_regression",
       "summary": "Metadados oficiais antigos descreviam incorretamente o conjunto com Forex Factory.",
       "source": {
         "path": "docs/architecture/CALENDAR-AGENDA.md",
@@ -5252,7 +5277,8 @@
         "full_gate": {
           "included": true,
           "check_id": "monthly-economic-feed"
-        }
+        },
+        "command": "python3 tools/monthly_economic_feed_test.py"
       },
       "evidence": [
         {
@@ -5263,12 +5289,16 @@
       ],
       "last_verified": {
         "date": "2026-10-28",
-        "scope": "Focais isolados; resultado final/humano separado."
-      }
+        "scope": "Focais isolados; resultado final/humano separado.",
+        "build": "5b4ef1141c9583bf",
+        "build_source": "docs/validation/economic-calendar-ff-20261028/README.md"
+      },
+      "historical_state": "fixed_regression_focal_verified",
+      "cause": "A descrição de cobertura exclusiva das fontes oficiais era reutilizada após a composição de fontes."
     },
     {
       "id": "backup_workspace3_progress_20261031",
-      "state": "new_contract_regression",
+      "state": "fixed_regression",
       "summary": "Quatro famílias de progresso/preferência não acompanhavam o backup.",
       "source": {
         "path": "docs/architecture/COMPLETE-BACKUP.md",
@@ -5314,11 +5344,12 @@
         "date": "2026-10-31",
         "scope": "FULL final isolado116/116 e UI413; fontes executadas estáveis. Não comprova merge das quatro frentes nem aceite humano.",
         "evidence": "docs/validation/backup-unificado-20261031/FULL-RESULT.json"
-      }
+      },
+      "historical_state": "new_contract_regression"
     },
     {
       "id": "backup_unified_package_20261031",
-      "state": "new_contract_regression",
+      "state": "fixed_regression",
       "summary": "JSON financeiro e ZIP de originais eram operações separadas.",
       "source": {
         "path": "docs/architecture/COMPLETE-BACKUP.md",
@@ -5364,11 +5395,12 @@
         "date": "2026-10-31",
         "scope": "FULL final isolado116/116 e UI413; fontes executadas estáveis. Não comprova merge das quatro frentes nem aceite humano.",
         "evidence": "docs/validation/backup-unificado-20261031/FULL-RESULT.json"
-      }
+      },
+      "historical_state": "new_contract_regression"
     },
     {
       "id": "backup_progress_bootstrap_20261031",
-      "state": "new_contract_regression",
+      "state": "fixed_regression",
       "summary": "Retomada do journal validava progressos antes dos módulos tardios estarem carregados.",
       "source": {
         "path": "docs/architecture/COMPLETE-BACKUP.md",
@@ -5414,11 +5446,12 @@
         "date": "2026-10-31",
         "scope": "FULL final isolado116/116 e UI413; fontes executadas estáveis. Não comprova merge das quatro frentes nem aceite humano.",
         "evidence": "docs/validation/backup-unificado-20261031/FULL-RESULT.json"
-      }
+      },
+      "historical_state": "new_contract_regression"
     },
     {
       "id": "backup_zip_directory_replay_guards_20261031",
-      "state": "new_contract_regression",
+      "state": "fixed_regression",
       "summary": "Extra ZIP64 com tamanhos32normais era aceito; count1/pendingfalse herdados não demonstravam replay concluído.",
       "source": {
         "path": "docs/architecture/COMPLETE-BACKUP.md",
@@ -5464,11 +5497,12 @@
         "date": "2026-10-31",
         "scope": "FULL final isolado116/116 e UI413; fontes executadas estáveis. Não comprova merge das quatro frentes nem aceite humano.",
         "evidence": "docs/validation/backup-unificado-20261031/FULL-RESULT.json"
-      }
+      },
+      "historical_state": "new_contract_regression"
     },
     {
       "id": "backup_monthly_preference_workspace3_oracle_20261031",
-      "state": "new_contract_regression",
+      "state": "fixed_regression",
       "summary": "Requisito aprovado de workspace3 inclui preferência mensal; oráculo histórico ainda proibia sua presença em todo Backup Completo.",
       "source": {
         "path": "docs/work/CHG-JPW-BACKUP-MONTHLY-PREFERENCE-ORACLE-20261031.md",
@@ -5514,11 +5548,12 @@
         "date": "2026-10-31",
         "scope": "FULL final isolado116/116 e UI413; fontes executadas estáveis. Não comprova merge das quatro frentes nem aceite humano.",
         "evidence": "docs/validation/backup-unificado-20261031/FULL-RESULT.json"
-      }
+      },
+      "historical_state": "new_contract_regression"
     },
     {
       "id": "backup_zip_progress_consumer_compatibility_20261031",
-      "state": "new_contract_regression",
+      "state": "baseline_limitation",
       "summary": "Consumidores históricos liam entregaZIP como JSON ou excluíam progressos agora aprovados no workspace3.",
       "source": {
         "path": "docs/work/CHG-JPW-BACKUP-CONSUMER-COMPATIBILITY-20261031.md",
@@ -5564,11 +5599,12 @@
         "date": "2026-10-31",
         "scope": "FULL final isolado116/116 e UI413; fontes executadas estáveis. Não comprova merge das quatro frentes nem aceite humano.",
         "evidence": "docs/validation/backup-unificado-20261031/FULL-RESULT.json"
-      }
+      },
+      "historical_state": "new_contract_regression"
     },
     {
       "id": "backup_indirect_persistence_export_consumers_20261031",
-      "state": "new_contract_regression",
+      "state": "baseline_limitation",
       "summary": "Dois consumidores indiretos do aviso de persistência ainda tratavam a entrega normal ZIP como JSON.",
       "source": {
         "path": "docs/work/CHG-JPW-BACKUP-INDIRECT-CONSUMERS-20261031.md",
@@ -5611,7 +5647,8 @@
         "date": "2026-10-31",
         "scope": "FULL final isolado116/116 e UI413; fontes executadas estáveis. Não comprova merge das quatro frentes nem aceite humano.",
         "evidence": "docs/validation/backup-unificado-20261031/FULL-RESULT.json"
-      }
+      },
+      "historical_state": "new_contract_regression"
     },
     {
       "id": "calendar_proportions_20261031",
@@ -5670,7 +5707,7 @@
     },
     {
       "id": "forex_sessions_indicative_calendar_separation_20261031",
-      "state": "new_contract_regression",
+      "state": "fixed_regression",
       "summary": "Quatro sessõesFXindicativas têm convençãoIANA própria, separada das16bolsas e daB3; preferência corrompida não é regravada.",
       "source": {
         "path": "docs/architecture/MARKET-HOURS.md",
@@ -5713,7 +5750,8 @@
         "scope": "Candidato codex/sessoes-forex-b3-20261031, HEAD69b6cb677de2486be5c30681e4b2e02d4180d704; FULL116/116 PASS e focais encadeados no calendar-distribution. Fontes congeladas durante a execução; atualização documental posterior. Não representa aceite humano, commit, merge ou push.",
         "receipt": "docs/validation/forex-sessions-20261031/FULL-RESULT.json"
       },
-      "cause": "Requisito novo: a consulta anterior representava bolsas de ações e não tinha o catálogo independente de quatro convenções Forex, sua projeção de dia civil ou esta preferência. O RED por API ausente caracteriza contrato novo; não é regressão de regra financeira."
+      "cause": "Requisito novo: a consulta anterior representava bolsas de ações e não tinha o catálogo independente de quatro convenções Forex, sua projeção de dia civil ou esta preferência. O RED por API ausente caracteriza contrato novo; não é regressão de regra financeira.",
+      "historical_state": "new_contract_regression"
     },
     {
       "id": "forex_sessions_unknown_not_zero_20261031",
@@ -5993,7 +6031,7 @@
     },
     {
       "id": "hedge_redesign_confirmed_guide_20261031",
-      "state": "new_contract_regression",
+      "state": "fixed_regression",
       "summary": "Hedge não oferecia controle range, modo Instant nem retomada confirmada de plano e marcos.",
       "source": {
         "path": "docs/work/BRIEF-HEDGE-REDESIGN-20261031.md",
@@ -6030,7 +6068,8 @@
         "scope": "Current isolated candidate: actual FULL116/116PASS, zero failures; code/tests frozen during execution. Human acceptance and Git remain separate.",
         "artifact": "docs/validation/hedge-redesign-20261031/FULL-RESULT.json"
       },
-      "cause": "A superfície anterior não oferecia ranges, modo Instant ou confirmação persistida do plano e seus marcos."
+      "cause": "A superfície anterior não oferecia ranges, modo Instant ou confirmação persistida do plano e seus marcos.",
+      "historical_state": "new_contract_regression"
     },
     {
       "id": "hedge_guide_immutable_locked_writer_20261031",
@@ -6857,6 +6896,234 @@
         "build": "source-iteration3",
         "scope": "Fonte focal e contrato de interação; sem alegação de FULL/CI/Safari. Candidato final identificado em recibo externo.",
         "artifact": "docs/work/CHG-CALENDAR-MODAL-REFINE-20261103.md"
+      }
+    },
+    {
+      "id": "stage01_navigation_20261229",
+      "state": "fixed_regression",
+      "summary": "Navegação local e proteção do rascunho de Planejamento",
+      "source": {
+        "path": "tools/navigation_local_contract_test.py",
+        "section": "planning_draft_refusal, check_success"
+      },
+      "stimulus": "Repetir os 34 pares, recusar trocas internas e externas e pedir tools-nocuda.",
+      "expected": "Contar consultas e ordem exatas, manter a tela em caso de recusa e encaminhar o alias para tools-leverage.",
+      "cause": "O teste omitia a consulta de rascunho e exigia uma tela aposentada. Houve 13 falhas na revisão cd7912c.",
+      "protection": {
+        "path": "tools/navigation_local_contract_test.py",
+        "case": "planning_draft_refusal, check_success",
+        "command": "python3 tools/navigation_local_contract_test.py",
+        "full_gate": {
+          "included": false,
+          "check_id": null
+        }
+      },
+      "evidence": [
+        {
+          "path": "base/nav-ci.log",
+          "result": "FAIL"
+        },
+        {
+          "path": "candidate/nav.log",
+          "result": "PASS"
+        }
+      ],
+      "last_verified": {
+        "date": "2026-12-29",
+        "build": "8723300a3d60919f",
+        "scope": "Controle local. Evidências em JP-Wealth-01-evidencias.zip. Sem aceite humano ou CI.",
+        "test_before_sha256": "54e2cc5b24167126a811cf4ddb71a84aac60c0b31cf5871d8c3948645de82671",
+        "test_after_sha256": "28374921bbbd98d0d6e8eda4fd7b58a4a2851be34338a849c8d86ab921b1b778"
+      }
+    },
+    {
+      "id": "stage01_sessions_20261229",
+      "state": "fixed_regression",
+      "summary": "Contratos de sessões e de bolsas isolados",
+      "source": {
+        "path": "tools/market_hours_integration_test.py",
+        "section": "_inspect, modos atual e --legacy"
+      },
+      "stimulus": "Abrir a agenda no site, portátil e PWA offline. Repetir sem o provedor Forex no contexto de teste.",
+      "expected": "Verificar as identidades, a ajuda, a pausa, a seleção, a largura disponível e o carregamento do mapa conforme o modo, sem alterar o estado financeiro.",
+      "cause": "O teste procurava o filtro open do catálogo de 16 bolsas na interface de quatro sessões Forex e B3. A espera expirava após 30 segundos.",
+      "protection": {
+        "path": "tools/market_hours_integration_test.py",
+        "case": "_inspect, modos atual e --legacy",
+        "command": "python3 tools/market_hours_integration_test.py --distributions",
+        "full_gate": {
+          "included": false,
+          "check_id": null
+        }
+      },
+      "evidence": [
+        {
+          "path": "base/market/result.json",
+          "result": "FAIL"
+        },
+        {
+          "path": "candidate/market3/result.json",
+          "result": "PASS"
+        }
+      ],
+      "last_verified": {
+        "date": "2026-12-29",
+        "build": "8723300a3d60919f",
+        "scope": "Controle local. Evidências em JP-Wealth-01-evidencias.zip. Sem aceite humano ou CI.",
+        "test_before_sha256": "91f0c15a4f5643e5117200de8da6d6bcb3051efd5b6533a135d78d97350f41a0",
+        "test_after_sha256": "fbcaeea181a9547c3cd60a601d3132462ded979d6970cd5806676568e205c25f"
+      }
+    },
+    {
+      "id": "stage01_history_20261229",
+      "state": "fixed_regression",
+      "summary": "Validação do histórico de regressões",
+      "source": {
+        "path": "tools/jp_engineering_integration_test.py",
+        "section": "_check_memory e contraprovas"
+      },
+      "stimulus": "Ler todas as entradas e executar as contraprovas do validador.",
+      "expected": "Manter os estados históricos em campo separado e exigir os campos do esquema sem mudar o validador.",
+      "cause": "Quinze registros usavam estados externos ao esquema e alguns omitiam causa, comando ou build. O validador reportou 31 erros.",
+      "protection": {
+        "path": "tools/jp_engineering_integration_test.py",
+        "case": "_check_memory e contraprovas",
+        "command": "python3 tools/jp_engineering_integration_test.py",
+        "full_gate": {
+          "included": false,
+          "check_id": null
+        }
+      },
+      "evidence": [
+        {
+          "path": "base/memory.log",
+          "result": "FAIL"
+        },
+        {
+          "path": "candidate/memory.log",
+          "result": "PASS"
+        }
+      ],
+      "last_verified": {
+        "date": "2026-12-29",
+        "build": "8723300a3d60919f",
+        "scope": "Controle local. Evidências em JP-Wealth-01-evidencias.zip. Sem aceite humano ou CI.",
+        "test_before_sha256": "366a03efb88609bc091082ca8a10c299ac6643ccc85b8778d34ae700caceb73d",
+        "test_after_sha256": "366a03efb88609bc091082ca8a10c299ac6643ccc85b8778d34ae700caceb73d"
+      }
+    },
+    {
+      "id": "stage01_calendar_visual_quality_test_20261229",
+      "state": "fixed_regression",
+      "summary": "Calendário com largura limitada e linha inteira acionável no modal",
+      "stimulus": "Exercitar os quatro layouts em temas claro e escuro, larguras compactas, desktop e zoom nativo de 200%.",
+      "cause": "O teste ainda limitava a janela a 760 px e exigia SVG na linha após CHG-CALENDAR-FIT-20261103 e CHG-CALENDAR-MODAL-REFINE-20261103. Na base, 23 falhas de largura e 24 de ícone.",
+      "expected": "Exigir a largura aprovada até 912 px com margens por faixa, linha focável com detalhe próprio, geometria da tabela, SVG nos controles de ícone e rejeição de desvios.",
+      "source": {
+        "path": "docs/work/CHG-CALENDAR-MODAL-REFINE-20261103.md",
+        "section": "Contrato do calendário e da tabela econômica"
+      },
+      "protection": {
+        "path": "tools/calendar_visual_quality_test.py",
+        "case": "geometry, matrix, native_zoom, counterproof",
+        "command": "python3 tools/ui_visual_quality_test.py --case calendar-regressions",
+        "full_gate": {
+          "included": true,
+          "check_id": "ui-visual-quality"
+        }
+      },
+      "evidence": [
+        {
+          "path": "base/visual/ui-visual-quality-results.json",
+          "result": "FAIL"
+        },
+        {
+          "path": "candidate/standard.json",
+          "result": "PASS"
+        }
+      ],
+      "last_verified": {
+        "date": "2026-12-29",
+        "build": "8723300a3d60919f",
+        "scope": "Teste local no pacote JP-Wealth-01-evidencias.zip. Validação Linux independente.",
+        "test_before_sha256": "e3c6cb5b030cfadcfeccd71cc6fb146c022c1a9fe2256eb8acc04139c0e6c6d2",
+        "test_after_sha256": "58232cad47cd8f1be0680dbb3fa6bb18c215148a59cc2828994302bca6c4a5f7"
+      }
+    },
+    {
+      "id": "stage01_ff_news_cache_test_20261229",
+      "state": "fixed_regression",
+      "summary": "Horário a confirmar para eventos de teste CAD e USD",
+      "stimulus": "Consultar o workspace com alimentação sintética em 1440 claro e 390 escuro e expandir os dois detalhes.",
+      "cause": "O teste exigia um aviso no título embora a incerteza de horário seja indicada na coluna de hora e no detalhe.",
+      "expected": "Exigir marcador visível, nome acessível com hora e incerteza, título equivalente, aviso por extenso no detalhe e proveniência correspondente.",
+      "source": {
+        "path": "docs/work/CHG-CALENDAR-FIT-20261103.md",
+        "section": "Contrato do calendário e da tabela econômica"
+      },
+      "protection": {
+        "path": "tools/ff_news_cache_test.py",
+        "case": "shared_calendar_pipeline",
+        "command": "python3 tools/ff_news_cache_test.py --artifact /tmp/jpw-ff-news-cache.json",
+        "full_gate": {
+          "included": true,
+          "check_id": "ff-news-cache"
+        }
+      },
+      "evidence": [
+        {
+          "path": "base/ff-news-cache.json",
+          "result": "FAIL"
+        },
+        {
+          "path": "candidate/ff1.json",
+          "result": "PASS"
+        }
+      ],
+      "last_verified": {
+        "date": "2026-12-29",
+        "build": "8723300a3d60919f",
+        "scope": "Teste local no pacote JP-Wealth-01-evidencias.zip. Validação Linux independente.",
+        "test_before_sha256": "76dd6ce54f761f3d9ab2a4f01b0becc10b8293c5447c47c10efd2844fc4bc472",
+        "test_after_sha256": "cf94bae1c63c7b6ea53e69fd14432a14c3b060c5226ad2e447e100ea43fac6cc"
+      }
+    },
+    {
+      "id": "stage01_notes_metadata_20261229",
+      "state": "fixed_regression",
+      "summary": "Confirmar mudanças de detalhes sem confundir salvamento de texto e metadados.",
+      "source": {
+        "path": "docs/work/CHG-UX-NOTES-MENUS-20261102.md",
+        "section": "Notas e confirmação explícita"
+      },
+      "stimulus": "Alterar status, mover entre pastas e reabrir nota concluída.",
+      "cause": "O teste delegava a confirmação ao botão de salvamento de texto, oculto fora de recuperação ou bloqueio.",
+      "expected": "Confirmar detalhes no inspetor. Preservar identidade, pasta e datas de criação, atualizar apenas os campos devidos e manter proteção de descarte.",
+      "protection": {
+        "path": "tools/mvp_notes_test.py",
+        "case": "Edição, pastas e reabertura",
+        "command": "python3 tools/mvp_notes_test.py",
+        "full_gate": {
+          "included": true,
+          "check_id": "mvp-notes"
+        }
+      },
+      "evidence": [
+        {
+          "path": "candidate/notes-before.log",
+          "result": "FAIL"
+        },
+        {
+          "path": "candidate/notes1.log",
+          "result": "PASS"
+        }
+      ],
+      "last_verified": {
+        "date": "2026-12-29",
+        "build": "8723300a3d60919f",
+        "scope": "Teste local em JP-Wealth-01-evidencias.zip",
+        "test_before_sha256": "2dda4163e61f0f0706805ce7d66c452d2f1ffec22f31607cc9548d91e02df7ca",
+        "test_after_sha256": "497385c5c3f0009e886f5f2f70edcff9ccb6cab5dd2d3093e54ff3dc484b205c"
       }
     }
   ]

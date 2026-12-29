@@ -1,5 +1,6 @@
 """Additive Calendar/Agenda visual contract; fresh synthetic browser profiles only.
 
+Modal: docs/work/CHG-CALENDAR-FIT-20261103.md and CHG-CALENDAR-MODAL-REFINE-20261103.md.
 Approved source: docs/superpowers/plans/2026-10-23-calendar-agenda.md and
 docs/governance/UI-VISUAL-QUALITY.md. The shared verifier supplies the 2 CSS px
 inner-ink oracle and result classification. No current CSS is an expectation.
@@ -287,7 +288,9 @@ def geometry(page, visual, header=None):
         cells:[...e.querySelectorAll('.calendar-grid [data-calendar-date]')].map(n=>({date:n.dataset.calendarDate,...r(n)}))};
     }''')
     box, viewport = data['box'], data['viewport']
-    assert box['width'] > 0 and box['width'] <= min(760, viewport[0]) + EPSILON, ('Calendar maximum width', data)
+    width = viewport[0]
+    expected_width = width if width <= 360 else width - 24 if width <= 700 else min(912, width - 32)
+    assert abs(box['width'] - expected_width) <= EPSILON, ('Calendar width', expected_width, box)
     assert box['left'] >= -EPSILON and box['top'] >= -EPSILON and box['right'] <= viewport[0] + EPSILON and box['bottom'] <= viewport[1] + EPSILON, ('Calendar outside viewport', data)
     if viewport[0] == 320:
         assert abs(box['width'] - 320) <= EPSILON, ('320px calendar must use the full available width', data)
@@ -336,8 +339,19 @@ def geometry(page, visual, header=None):
     economic=None
     if page.locator(PANEL+' [data-calendar-economic-id]').count():
         economic=assert_layout(page.locator(PANEL))
-        for index,toggle in enumerate(controls(page.locator(PANEL)).all()):
-            icons['economic-detail-'+str(index)]=visual.centered(toggle,'ink',True)
+        # The modal uses an actionable row. The workspace still has a separate i.
+        rows = controls(page.locator(PANEL))
+        assert rows.count() == len(economic['rows']) > 0
+        for index, row in enumerate(rows.all()):
+            target = row.evaluate('''e=>({
+                id:e.dataset.calendarEconomicId, tag:e.tagName, tab:e.tabIndex,
+                button:e.querySelectorAll('button,svg').length,
+                detail:document.getElementById(e.getAttribute('aria-controls'))===e.nextElementSibling?.querySelector('[role=region]'),
+                expanded:e.getAttribute('aria-expanded'), title:e.querySelector('.calendar-event-title')?.innerText
+            })''')
+            assert target['id'] and target['tag']=='TR' and target['tab']==0 and not target['button'], target
+            assert target['detail'] and target['expanded']=='false' and target['title'], target
+            economic['rows'][index]['action'] = target
     return {'dialog': data, 'header': header, 'icons': icons, 'markers': marker_geometry(page), 'economic_table':economic, 'proportions':proportions}
 
 
@@ -451,6 +465,11 @@ def counterproof(page, visual, name, mutation):
         else:
             raise AssertionError('Same calendar oracle accepted deliberate ' + name)
         if isinstance(mutation, tuple):
+            if name == 'overflow':
+                page.evaluate('''() => {
+                    document.querySelector('#calendarDialog .calendar-grid').style.removeProperty('min-width')
+                    document.querySelector('#calendarDialog').style.removeProperty('width')
+                }''')
             page.evaluate('''async()=>{JPWCalendar.refresh();await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))}''')
     return {'valid_surface_accepted': True, 'deliberate_violation_rejected': name, 'rejections': rejections}
 
@@ -494,7 +513,11 @@ def matrix(browser, url, report, visual):
     mutations = (
         ('inner-svg', "document.querySelector('#calendarDialog [data-calendar-action=close] svg').style.transform='translateX(5px)'"),
         ('economic-dot', "document.querySelector('#calendarDialog [data-calendar-date=\"2026-10-23\"] .calendar-economic-dot').style.transform='translateX(5px)'"),
-        ('overflow', "document.querySelector('#calendarDialog .calendar-grid').style.minWidth='200vw'"),
+        ('overflow', (
+            "document.querySelector('#calendarDialog .calendar-grid').style.minWidth='200vw'",
+            "document.querySelector('#calendarDialog [data-calendar-economic-id]').tabIndex=-1",
+            "document.querySelector('#calendarDialog').style.width='760px'")),
+
         ('personal-only-economic-dot', "()=>{const n=document.createElement('span');n.className='calendar-economic-dot';document.querySelector('#calendarDialog [data-calendar-date=\"2026-10-24\"] .calendar-day-markers').append(n)}"),
         ('marker-appearance', (
             "document.querySelector('#calendarDialog [data-calendar-date=\"2026-10-23\"] .calendar-economic-dot').style.opacity='0'",

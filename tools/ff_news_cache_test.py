@@ -9,6 +9,7 @@ import hashlib
 import importlib.util
 import json
 import os
+import re
 from pathlib import Path
 from datetime import datetime, timezone
 
@@ -131,11 +132,15 @@ def shared_calendar_pipeline(browser, bootstrap, url, width, theme):
             assert detail_id, 'Each event must control its own provenance detail'
             detail=panel.locator('[id='+json.dumps(detail_id)+']')
             expect(detail).not_to_be_visible()
-            expect(event_row.locator('.calendar-event-warning')).to_be_visible()
-            expect(event_row.locator('.calendar-event-warning')).to_contain_text('Horário a confirmar')
-            expect(event_row.locator('.calendar-event-warning')).to_have_attribute('aria-label','Horário a confirmar.')
+            time_cell=event_row.locator('[data-calendar-economic-field="time"]')
+            marker=time_cell.locator('.calendar-economic-time-note')
+            expect(marker).to_be_visible()
+            expect(marker).to_have_text('?')
+            expect(time_cell).to_have_attribute('aria-label',re.compile(r'^\d{2}:\d{2} · Horário a confirmar$'))
+            expect(time_cell).to_have_attribute('title',time_cell.get_attribute('aria-label'))
             toggle.click()
             expect(detail).to_be_visible()
+            expect(detail).to_contain_text('Horário a confirmar.')
             expect(panel.locator('[data-calendar-action="economic-detail"][aria-expanded="true"]')).to_have_count(1)
             source=detail.get_by_role('link',name='Fonte: Forex Factory',exact=True)
             expect(source).to_have_count(1);expect(source).to_have_attribute('href',event['sourceUrl'])
