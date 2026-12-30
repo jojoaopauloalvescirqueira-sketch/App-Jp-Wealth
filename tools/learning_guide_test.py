@@ -1006,7 +1006,8 @@ def contextual_help(page,row):
 def metadata_guide_keyboard(page,row):
     reach(page,'general','general-notes-save');click(page,'#jpwLearningPracticeStart')
     keyboard_click(page,'#mvpNotesNewBtn');page.evaluate('mvpNotesSetNewNoteModalOpen(true)');page.locator('#mvpNotesNewBox').wait_for(state='visible')
-    assert page.locator('#mvpNotesNewBox #jpwLearningCoach').is_visible()
+    # The dialog opens synchronously. Its observer moves the coach on the next frame.
+    page.locator('#mvpNotesNewBox #jpwLearningCoach').wait_for(state='visible',timeout=2000)
     before=financial(page);draft=page.evaluate('mvpNotesUI.draft?structuredClone(mvpNotesUI.draft):null')
     page.locator('#mvpNotesNewBox #jpwLearningPause').focus();page.keyboard.press('Enter');settle(page)
     row['afterKeyboard']=page.evaluate("({metadataOpen:mvpNotesUI.newNoteOpen,stage:mvpNotesUI.stage,focus:document.activeElement?.id,draft:mvpNotesUI.draft?structuredClone(mvpNotesUI.draft):null})")
